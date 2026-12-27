@@ -1,0 +1,7 @@
+Copie exacte des fichiers publics de Clément, prise le 27 décembre 2026 sur https://helludriil.github.io/brise-lames/ (version 34 dans ses adresses).
+Ne rien changer ici : pour passer à sa version suivante, remplacer ces quatre fichiers et relancer les essais.
+
+2c61d353f5f28e9cef925ee55af66e8930cf6a13bd27d2e1a73e5b5147611bfc *aide.js
+72cd235590e87ef49a89b179479710f0ddb417fc84a91dfac7b793be37b3f0f4 *combat.js
+83f3ab814b3a6390518be17f466ea731119a7deb665a7bae41f923ff13fc94af *ia.js
+b875f945f3768682f0257d20023023a1e08fef7b1f626abfc95de2e200a32d14 *placement.js

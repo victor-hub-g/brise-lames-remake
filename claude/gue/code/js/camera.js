@@ -1,0 +1,23 @@
+// La camera : une vue de jeu que l'on peut tourner, et une vue de coup qui vient se placer de profil entre les deux combattants.
+import { T, V, borne, mix, angle, COURBES as C } from './outils-jeu.js';
+export function creerCamera(monde) {
+  const vue = monde.vue, base = { az: .785, el: .60, fov: 27, zoom: 1 }, tac = { ...base }, but = { az: .785, el: .60, d: 21, fov: 27, x: 4, y: 0, z: 4 }, cad = { d: 21, c: V(4, 0, 4), cle: '' }, bords = { haut: 84, bas: 104, cote: .95 };
+  let mode = 'jeu', vit = 4.5, sec = 0, tp = 0, orbite = 0, libre = true; const p = V(), PTS = [[-.7, 0, -.7], [8.7, 0, -.7], [-.7, 0, 8.7], [8.7, -.7, 8.7], [-.2, 2.2, -.2], [8.3, 1.8, 0], [0, 1.8, 8.3]].map(q => V(...q));
+  // Trouve la distance et le centre pour que tout le plateau tienne entre les deux bandeaux
+  function cadrer() { const cle = [monde.L, monde.H, tac.az.toFixed(3), tac.el.toFixed(3), bords.haut, bords.bas].join(); if (cle === cad.cle) return; cad.cle = cle; const s = { ...vue, c: vue.c.clone() }, h = bords.haut, b = monde.H - bords.bas; Object.assign(vue, { az: tac.az, el: tac.el, fov: tac.fov, d: cad.d, roulis: 0 }); vue.c.copy(cad.c); for (let k = 0; k < 26; k++) { monde.placer(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const q of PTS) { const [x, y] = monde.ecran(q); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } const e = Math.max((y1 - y0) / (b - h), (x1 - x0) / (monde.L * bords.cote)), u = 2 * vue.d * Math.tan(vue.fov * Math.PI / 360) / monde.H; vue.d = borne(vue.d * (1 + (e - 1) * .8), 8, 70); vue.c.addScaledVector(V().setFromMatrixColumn(monde.cam.matrixWorld, 1), -((y0 + y1) / 2 - (h + b) / 2) * u).addScaledVector(V().setFromMatrixColumn(monde.cam.matrixWorld, 0), ((x0 + x1) / 2 - monde.L / 2) * u); } cad.d = vue.d; cad.c.copy(vue.c); Object.assign(vue, { az: s.az, el: s.el, fov: s.fov, d: s.d, roulis: s.roulis }); vue.c.copy(s.c); }
+  const vers = (o, v = 4.5) => { Object.assign(but, o); vit = v; };
+  const M = { tac, but, bords, cad, get mode() { return mode; }, action: true, cadrer,
+    jeu(v = 4.2) { mode = 'jeu'; orbite = 0; vit = v; },
+    // proche : 0 = vue de jeu, 1 = plein cadre sur les deux combattants
+    coup(a, b, { proche = .7, v = 6, el = .33, marge = 2.3, tourne = .06 } = {}) { if (!M.action) return; mode = 'coup'; cadrer(); const m = a.clone().add(b).multiplyScalar(.5), dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz); let az = tac.az; if (L > .3) { az = Math.atan2(dz, -dx); if (Math.abs(angle(tac.az, az)) > Math.PI / 2) az += Math.PI; az = tac.az + borne(angle(tac.az, az), -1.05, 1.05); } const asp = monde.L / monde.H, k = 2 * Math.tan(.5 * 27 * Math.PI / 180), d = Math.max(5.6, (L + marge) / (k * asp), (2.3 + Math.abs(a.y - b.y)) / (k * .74)); const j = proche; vers({ az: tac.az + angle(tac.az, az) * j, el: mix(tac.el, el, j), d: mix(cad.d / tac.zoom, d, j), fov: 27, x: mix(cad.c.x, m.x, j), y: mix(cad.c.y, m.y + .62 - d * .045, j), z: mix(cad.c.z, m.z, j) }, v); orbite = tourne * Math.sign(angle(tac.az, az) || 1); },
+    // Un plan fixe, avec ou sans coupe franche
+    plan(o, { coupe = false, v = 3, tourne = 0 } = {}) { mode = 'plan'; vers(o, v); orbite = tourne; if (coupe) { Object.assign(vue, { az: but.az, el: but.el, d: but.d, fov: but.fov }); vue.c.set(but.x, but.y, but.z); } },
+    secoue(f = .1) { sec = Math.max(sec, f); }, tourner(dx, dy) { tac.az = borne(tac.az + dx, base.az - 1.35, base.az + 1.35); tac.el = borne(tac.el + dy, .24, 1.30); }, zoomer(k) { tac.zoom = borne(tac.zoom * k, .82, 2.2); }, recadrer() { Object.assign(tac, base); },
+    suivre(p) { M.vise = p; },
+    tic(dtr, lent = 1) { if (mode === 'jeu') { cadrer(); const z = tac.zoom, k = borne((z - 1) / .8), v = M.vise; Object.assign(but, { az: tac.az, el: tac.el, fov: tac.fov, d: cad.d / z, x: mix(cad.c.x, v ? v.x : cad.c.x, .10 + .70 * k), y: mix(cad.c.y, v ? v.y : cad.c.y, .70 * k), z: mix(cad.c.z, v ? v.z : cad.c.z, .10 + .70 * k) }); } else but.az += orbite * dtr * lent;
+      const k = 1 - Math.exp(-dtr * vit * Math.min(1, lent)); vue.az += angle(vue.az, but.az) * k; vue.el += (but.el - vue.el) * k; vue.d += (but.d - vue.d) * k; vue.fov += (but.fov - vue.fov) * k; p.set(but.x, but.y, but.z); vue.c.lerp(p, k);
+      sec *= Math.exp(-dtr * 9); tp += dtr; vue.roulis = sec * .10 * Math.sin(tp * 71); M.dx = sec * Math.sin(tp * 93) * .5; M.dy = sec * Math.sin(tp * 117 + 1) * .6; monde.fin.uniforms.flou.value += ((mode === 'jeu' ? .18 : .85) - monde.fin.uniforms.flou.value) * Math.min(1, dtr * 4); },
+    // Le tremblement s'ajoute juste avant l'image, sans deranger la vraie position
+    autour(f) { const c = vue.c.clone(); vue.c.x += M.dx || 0; vue.c.y += M.dy || 0; f(); vue.c.copy(c); } };
+  return M;
+}

@@ -1,0 +1,1 @@
+export default async ({ js, photo, attendre }) => { for (let i = 0; i < 100 && !(await js('!!(window.JEU&&JEU.pret)')); i++) await attendre(200); await attendre(500); const L = JSON.parse(process.env.CADRES); for (const [i, c] of L.entries()) { await js(`(()=>{const v=${JSON.stringify(c)};JEU.cam.plan(v,{coupe:true});})()`); await attendre(300); await photo('c' + i, 88); } };

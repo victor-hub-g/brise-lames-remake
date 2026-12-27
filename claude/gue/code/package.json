@@ -1,0 +1,14 @@
+{
+  "name": "brise-lames-gue-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "jouer": "node serveur.mjs",
+    "assembler": "node assembler.mjs",
+    "equilibre": "node essais/equilibre.mjs 100 2 2"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  }
+}

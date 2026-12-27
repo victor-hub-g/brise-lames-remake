@@ -1,0 +1,4 @@
+// Premier regard : accueil, placement, quelques instants de combat. node pilote.mjs http://127.0.0.1:8142/ voir.mjs sortie LxH
+export default async ({ js, photo, attendre }) => { for (let i = 0; i < 80 && !(await js('!!(window.JEU&&JEU.pret)')); i++) await attendre(250); if (!(await js('!!(window.JEU&&JEU.pret)'))) return 'pas pret'; await attendre(900); await photo('01-accueil', 88);
+  await js(`JEU.commencer({auto:true,premier:0,cle:5})&&0`); await attendre(1500); await photo('02-piece', 88); await attendre(3300); await photo('03-placement', 88); await attendre(5200); await photo('04-combat', 88); for (let i = 5; i < 11; i++) { await attendre(1700); await photo(String(i).padStart(2, '0') + '-combat', 88); }
+  return await js(`({etat:JEU.etat,round:JEU.s&&JEU.s.round,ecarts:JEU.mise.ecarts,finesse:JEU.monde.finesse})`); };
