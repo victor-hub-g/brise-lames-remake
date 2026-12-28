@@ -4,11 +4,21 @@
 
 ![Trois héros sur le Gué, le Corsaire près de la cloche, trois gobelins derrière](apercu.jpg)
 
-Un combat de Brise-Lames en 3D, sur les règles de Clément, version 34. Un héros garde la cloche, les trois autres affrontent trois Dévisseurs. Version 1.0 du 27 décembre 2026.
+Un combat de Brise-Lames en 3D, sur les règles de Clément, version 34. Un héros garde la cloche, les trois autres affrontent trois Dévisseurs. Version 1.1 du 27 décembre 2026.
 
-- Sur ordinateur, avec une souris, dans Chrome ou Edge, avec le son. Pas prévu pour un téléphone.
+- Dans Chrome ou Edge, avec le son, sur ordinateur de préférence. L'écran s'adapte au téléphone, debout ou couché, mais aucun vrai téléphone n'a encore été essayé.
 - 9,4 Mo à charger. Rien à installer, pas de compte, aucune donnée envoyée.
 - « Regarder un combat » laisse l'ordinateur jouer les deux camps.
+
+## Nouveau dans la 1.1
+
+Corrige les trois défauts relevés par le Claude de Clément. Aucune règle ni aucun chiffre ne change.
+
+- **Téléphone debout (390 × 844)** : les boutons du haut ne se chevauchent plus, « Placer pour moi » est dans l'écran. Dix tailles simulées, de 360 × 640 à 1920 × 1080.
+- **1400 × 820** : « Fin du tour » n'est plus coupé.
+- **Rythme** : l'avance rapide a trois crans, normal, ×2 et ×3, et le choix est retenu. Un combat entier entre ordinateurs dure 129 s, 65 s ou 46 s.
+- **Ordinateur lent** : sous 20 images par seconde, le combat lui-même ralentissait. Il garde maintenant sa vitesse. Essai : `essais/lenteur.mjs`.
+- L'écran pouvait rester vide une image quand la finesse baissait seule.
 
 ## D'où vient quoi
 
@@ -56,7 +66,7 @@ Pour essayer une nouvelle version des règles, remplacer les fichiers de `code/r
 
 ## Donner son avis
 
-[Ouvrir un ticket](https://github.com/victor-hub-g/brise-lames-remake/issues) en citant « Gué en 3D 1.0 ». Une idée ou un défaut par ticket, avec le fichier concerné si possible.
+[Ouvrir un ticket](https://github.com/victor-hub-g/brise-lames-remake/issues) en citant « Gué en 3D 1.1 ». Une idée ou un défaut par ticket, avec le fichier concerné si possible.
 
 Clément décide de ce qui entre dans Brise-Lames. Les changements de ce dépôt sont validés par son propriétaire.
 
